@@ -6,7 +6,7 @@ import pygame
 
 # === SETUP ===
 # Make Python look for files (images, sounds, music) in the SAME folder as this .py file.
-# Without this line, you can get "FileNotFoundError: No file 'cookie.png' found"
+# Without this line, you can get "FileNotFoundError: No file 'pete.png' found"
 # when VS Code runs your game from a different folder.
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,15 +15,17 @@ screen = pygame.display.set_mode((600, 700))       # Create a 600 by 700 pixel w
 pygame.display.set_caption("Pioneer Clicker")      # Text shown in the window's title bar
 font = pygame.font.Font(None, 48)                  # Default font, size 48, used for drawing text
 clock = pygame.time.Clock()                        # Controls how fast the game loop runs
+click_sound = pygame.mixer.Sound("click.wav")
 
 # Load the two images the game needs.
-click_img = pygame.image.load("cookie.png")
+click_img = pygame.image.load("pete.png")
+click_img = pygame.transform.scale(click_img, (260, 310))  # Make Pete smaller
 logo_img = pygame.image.load("Store.png")
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(150, 30))   # Pete sits near the top of the window
-logo_rect = logo_img.get_rect(topleft=(180, 540))    # Logo sits below the text
+click_rect = click_img.get_rect(midtop=(300, 30))   # Pete sits near the top of the window
+logo_rect = logo_img.get_rect(midtop=(300, 30))    # Logo sits below the text
 
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
@@ -46,10 +48,12 @@ while running:
             # collidepoint checks if the mouse position is inside the rect.
             if click_rect.collidepoint(event.pos):
                 score = score + ppc                # Reward the player with ppc points
+                click_sound.play()                 # Play a sound effect
 
             # Did the player click on the logo AND have enough score to afford it?
             if logo_rect.collidepoint(event.pos) and score >= cost:
                 score = score - cost               # Pay the cost
+                click_sound.play()                 # Play a sound effect
                 ppc = ppc + 1                      # Each click is now worth one more point
                 cost = int(cost * 1.5)             # Next upgrade costs 50 percent more
 
